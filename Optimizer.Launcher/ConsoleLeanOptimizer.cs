@@ -92,6 +92,8 @@ namespace QuantConnect.Optimizer.Launcher
                 StartInfo = CreateLeanStartInfo(_leanLocation, arguments),
                 EnableRaisingEvents = true
             };
+            // A native run keeps its own config.json outside the shared launcher directory.
+            process.StartInfo.WorkingDirectory = Configuration.Config.Get("lean-working-directory", process.StartInfo.WorkingDirectory);
             _processByBacktestId[backtestId] = process;
 
             process.Exited += (sender, args) =>

@@ -32,6 +32,15 @@ namespace QuantConnect.Report
     /// </summary>
     class Program
     {
+        // Avoid allocating a second, UTF-16 copy of large backtests with hundreds of thousands of orders.
+        private static T ReadResult<T>(string path, JsonSerializerSettings settings)
+        {
+            using var file = File.OpenText(path);
+            using var reader = new JsonTextReader(file);
+            settings.CheckAdditionalContent = true;
+            return JsonSerializer.CreateDefault(settings).Deserialize<T>(reader);
+        }
+
         static void Main(string[] args)
         {
             // Parse report arguments and merge with config to use in report creator:
@@ -73,7 +82,7 @@ namespace QuantConnect.Report
                 FloatParseHandling = FloatParseHandling.Decimal
             };
 
-            var backtest = JsonConvert.DeserializeObject<BacktestResult>(File.ReadAllText(backtestDataFile), backtestSettings);
+            var backtest = ReadResult<BacktestResult>(backtestDataFile, backtestSettings);
             LiveResult live = null;
 
             if (!string.IsNullOrEmpty(liveDataFile))
@@ -84,7 +93,7 @@ namespace QuantConnect.Report
                     Converters = new List<JsonConverter> { new NullResultValueTypeJsonConverter<LiveResult>() }
                 };
 
-                live = JsonConvert.DeserializeObject<LiveResult>(File.ReadAllText(liveDataFile), settings);
+                live = ReadResult<LiveResult>(liveDataFile, settings);
             }
 
             string cssOverrideContent = null;
@@ -134,12 +143,15 @@ namespace QuantConnect.Report
                     try
                     {
                         Log.Trace("QuantConnect.Report.Main(): Starting conversion to PDF");
-                        // Ensure wkhtmltopdf and xvfb are installed and accessible from the $PATH
-                        var pdfDestination = destination.Replace(".html", ".pdf");
+                        // Render the self-contained report without a display server, network, or local file access.
+                        var pdfDestination = Path.ChangeExtension(destination, ".pdf");
                         Process process = new();
-                        process.StartInfo.FileName = "xvfb-run";
-                        process.StartInfo.ArgumentList.Add("--server-args=-screen 0, 1600x1200x24+32");
-                        process.StartInfo.ArgumentList.Add("wkhtmltopdf");
+                        process.StartInfo.FileName = "python";
+                        process.StartInfo.ArgumentList.Add("-I");
+                        process.StartInfo.ArgumentList.Add("-m");
+                        process.StartInfo.ArgumentList.Add("weasyprint");
+                        process.StartInfo.ArgumentList.Add("--quiet");
+                        process.StartInfo.ArgumentList.Add("--allowed-protocols=data");
                         process.StartInfo.ArgumentList.Add(destination);
                         process.StartInfo.ArgumentList.Add(pdfDestination);
                         process.StartInfo.UseShellExecute = false;
@@ -148,7 +160,13 @@ namespace QuantConnect.Report
                         process.StartInfo.WindowStyle = ProcessWindowStyle.Hidden;
 
                         process.OutputDataReceived += (sender, e) => Log.Trace($"QuantConnect.Report.Main(): {e.Data}");
-                        process.ErrorDataReceived += (sender, e) => Log.Error($"QuantConnect.Report.Main(): {e.Data}");
+                        process.ErrorDataReceived += (sender, e) =>
+                        {
+                            if (!string.IsNullOrEmpty(e.Data))
+                            {
+                                Log.Error($"QuantConnect.Report.Main(): {e.Data}");
+                            }
+                        };
 
                         process.Start();
 

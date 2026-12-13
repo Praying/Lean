@@ -1,0 +1,4 @@
+.venv/
+workspace/
+!build.sh
+!start.sh

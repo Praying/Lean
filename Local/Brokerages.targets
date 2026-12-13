@@ -1,0 +1,30 @@
+<Project>
+  <!-- Local/build.sh only. Each ToolBox project references its brokerage plugin. -->
+  <PropertyGroup>
+    <_LeanRoot>$(MSBuildThisFileDirectory)..</_LeanRoot>
+    <_ForkRoot>$(_LeanRoot)/../Lean.Brokerages</_ForkRoot>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'QuantConnect.Lean.Launcher'">
+    <_Brokerage Include="$(_ForkRoot).Binance/QuantConnect.BinanceBrokerage.ToolBox/QuantConnect.BinanceBrokerage.ToolBox.csproj" />
+    <_Brokerage Include="$(_ForkRoot).ByBit/QuantConnect.BybitBrokerage.ToolBox/QuantConnect.BybitBrokerage.ToolBox.csproj" />
+    <_Brokerage Include="$(_ForkRoot).Coinbase/QuantConnect.CoinbaseBrokerage.ToolBox/QuantConnect.CoinbaseBrokerage.ToolBox.csproj" />
+    <_Brokerage Include="$(_ForkRoot).dYdX/QuantConnect.dYdXBrokerage.ToolBox/QuantConnect.dYdXBrokerage.ToolBox.csproj" />
+    <_Brokerage Include="$(_ForkRoot).Kraken/QuantConnect.KrakenBrokerage.ToolBox/QuantConnect.KrakenBrokerage.ToolBox.csproj" />
+    <_Brokerage Include="$(_ForkRoot).OANDA/QuantConnect.OandaBrokerage.ToolBox/QuantConnect.OandaBrokerage.ToolBox.csproj" />
+    <ProjectReference Include="@(_Brokerage)" />
+  </ItemGroup>
+  <Target Name="CheckBrokerageProjects" BeforeTargets="PrepareForBuild" Condition="'@(_Brokerage)' != ''">
+    <Error Condition="!Exists('%(_Brokerage.Identity)')" Text="Missing local brokerage project: %(_Brokerage.Identity)" />
+  </Target>
+  <!-- Resolve floating Lean packages against this checkout without editing the forks. -->
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('Brokerage.ToolBox'))">
+    <PackageReference Remove="QuantConnect.ToolBox" />
+    <ProjectReference Include="$(_LeanRoot)/ToolBox/QuantConnect.ToolBox.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('Brokerage'))">
+    <PackageReference Remove="QuantConnect.Brokerages;QuantConnect.Lean.Engine" />
+    <ProjectReference Remove="../../Lean/Brokerages/QuantConnect.Brokerages.csproj" />
+    <ProjectReference Include="$(_LeanRoot)/Brokerages/QuantConnect.Brokerages.csproj" />
+    <ProjectReference Include="$(_LeanRoot)/Engine/QuantConnect.Lean.Engine.csproj" />
+  </ItemGroup>
+</Project>

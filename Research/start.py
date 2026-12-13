@@ -32,6 +32,9 @@ from AlgorithmImports import *
 # Used by pythonNet
 AddReference("Fasterflect")
 
+# Keep the notebook project config.json separate from the engine configuration.
+if os.environ.get("LEAN_RESEARCH_CONFIG"):
+    Config.SetConfigurationFile(os.environ["LEAN_RESEARCH_CONFIG"])
 Config.Reset()
 Initializer.Start()
 api = Initializer.GetSystemHandlers().Api

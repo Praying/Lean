@@ -88,7 +88,11 @@ namespace QuantConnect.Api
         {
             _token = token;
             _userId = userId.ToStringInvariant();
-            SetClient(!string.IsNullOrEmpty(baseUrl) ? baseUrl : Globals.Api, defaultHeaders, timeout);
+            // No default cloud endpoint. Explicit clients (e.g. integration tests) can still supply one.
+            if (!string.IsNullOrEmpty(baseUrl))
+            {
+                SetClient(baseUrl, defaultHeaders, timeout);
+            }
         }
 
         /// <summary>
@@ -158,7 +162,7 @@ namespace QuantConnect.Api
         /// </summary>
         public void Dispose()
         {
-            _httpClient.Dispose();
+            _httpClient?.Dispose();
         }
 
         /// <summary>
@@ -203,6 +207,11 @@ namespace QuantConnect.Api
         public async Task<Tuple<bool, T>> TryRequestAsync<T>(RestRequest request)
             where T : RestResponse
         {
+            if (_httpClient == null)
+            {
+                return Tuple.Create(false, default(T));
+            }
+
             var responseContent = string.Empty;
             T result;
             try
@@ -252,6 +261,11 @@ namespace QuantConnect.Api
         public async Task<Tuple<bool, T>> TryRequestAsync<T>(HttpRequestMessage request, TimeSpan? timeout = null)
             where T : RestResponse
         {
+            if (_httpClient == null)
+            {
+                return Tuple.Create(false, default(T));
+            }
+
             HttpResponseMessage response = null;
             Stream responseContentStream = null;
             T result = null;

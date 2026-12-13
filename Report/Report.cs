@@ -112,6 +112,8 @@ namespace QuantConnect.Report
             _elements = new List<IReportElement>
             {
                 //Basics
+                new TextReportElement("account currency", ReportKey.AccountCurrency,
+                    System.Net.WebUtility.HtmlEncode(backtestConfiguration?.AccountCurrency ?? "USD")),
                 new TextReportElement("strategy name", ReportKey.StrategyName, name),
                 new TextReportElement("description", ReportKey.StrategyDescription, description),
                 new TextReportElement("version", ReportKey.StrategyVersion, version),
