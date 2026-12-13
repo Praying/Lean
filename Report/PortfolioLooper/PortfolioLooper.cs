@@ -125,6 +125,12 @@ namespace QuantConnect.Report
 
             // Initialize the algorithm before adding any securities
             Algorithm.Initialize();
+            // Replay bypasses BacktestingSetupHandler, but final statistics require this setting.
+            if (algorithmConfiguration?.TradingDaysPerYear > 0)
+            {
+                Algorithm.Settings.TradingDaysPerYear = algorithmConfiguration.TradingDaysPerYear;
+            }
+            BaseSetupHandler.SetBrokerageTradingDayPerYear(Algorithm);
             Algorithm.PostInitialize();
 
             // Initializes all the proper Securities from the orders provided by the user
@@ -365,9 +371,6 @@ namespace QuantConnect.Report
             // Portfolio.ProcessFill(...) does not filter out invalid orders. We must do so ourselves
             foreach (var order in orders)
             {
-                Algorithm.SetDateTime(order.Time);
-
-                var orderSecurity = Algorithm.Securities[order.Symbol];
                 DateTime lastFillTime;
 
                 if ((order.Type == OrderType.MarketOnOpen || order.Type == OrderType.MarketOnClose) &&
@@ -377,7 +380,7 @@ namespace QuantConnect.Report
                 }
                 else if (order.LastFillTime == null)
                 {
-                    Log.Trace($"Order with ID: {order.Id} has been skipped because of null LastFillTime");
+                    // Unfilled orders (including routine cancellations) do not affect the portfolio.
                     continue;
                 }
                 else
@@ -385,6 +388,8 @@ namespace QuantConnect.Report
                     lastFillTime = order.LastFillTime.Value;
                 }
 
+                Algorithm.SetDateTime(order.Time);
+                var orderSecurity = Algorithm.Securities[order.Symbol];
                 var tick = new Tick { Quantity = order.Quantity, AskPrice = order.Price, BidPrice = order.Price, Value = order.Price, EndTime = lastFillTime };
                 var tradeBar = new TradeBar
                 {

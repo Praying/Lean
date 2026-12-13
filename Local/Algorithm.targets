@@ -1,0 +1,7 @@
+<Project>
+  <!-- Resolve algorithms against the exact assemblies of this checkout, not a floating NuGet build. -->
+  <ItemGroup>
+    <PackageReference Remove="QuantConnect.Lean;QuantConnect.DataSource.Libraries" />
+    <Reference Include="$(MSBuildThisFileDirectory)../Launcher/bin/Release/*.dll" Private="false" />
+  </ItemGroup>
+</Project>

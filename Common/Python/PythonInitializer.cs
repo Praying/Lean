@@ -82,7 +82,7 @@ namespace QuantConnect.Python
 
                 try
                 {
-                    var pyLock = Py.GIL();
+                    // Python.Runtime.Shutdown manages its own GIL and collects pending finalizers.
                     Log.Trace($"PythonInitializer.Shutdown(): calling engine shutdown...");
                     PythonEngine.Shutdown();
                 }

@@ -82,15 +82,6 @@
   // Prefix for Windows reserved filenames
   "reserved-words-prefix": "@",
 
-  // To get your api access token go to quantconnect.com/account
-  "job-user-id": "0",
-  "api-access-token": "",
-  "job-organization-id": "",
-
-  // live data configuration
-  "live-data-url": "ws://www.quantconnect.com/api/v2/live/data/",
-  "live-data-port": 8020,
-
   // live portfolio state
   "live-cash-balance": "",
   "live-holdings": "[]",

@@ -29,7 +29,7 @@ namespace QuantConnect.Report
     public class NullResultValueTypeJsonConverter<T> : JsonConverter
         where T : Result
     {
-        private JsonSerializerSettings _settings;
+        private readonly JsonSerializerSettings _settings;
 
         /// <summary>
         /// Initialize a new instance of <see cref="NullResultValueTypeJsonConverter{T}"/>
@@ -38,7 +38,7 @@ namespace QuantConnect.Report
         {
             _settings = new JsonSerializerSettings
             {
-                Converters = new List<JsonConverter> { new OrderTypeNormalizingJsonConverter() },
+                Converters = new List<JsonConverter> { new OrderTypeNormalizingJsonConverter(), new ChartConverter() },
                 FloatParseHandling = FloatParseHandling.Decimal
             };
         }
@@ -59,30 +59,40 @@ namespace QuantConnect.Report
         /// <returns>Resulting object</returns>
         public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
         {
-            var token = JToken.ReadFrom(reader);
-            if (token.Type == JTokenType.Null)
-            {
-                return null;
-            }
+            // Only chart points need null filtering. Stream the rest (especially Orders) directly
+            // into the result instead of building and re-serializing a DOM for the entire file.
+            return JsonSerializer.CreateDefault(_settings).Deserialize<T>(reader);
+        }
 
-            // Deserialization binds Charts and Series in any casing, so clean every matching collection
-            if (token is JObject rootObject)
+        private sealed class ChartConverter : JsonConverter<Chart>
+        {
+            public override Chart ReadJson(JsonReader reader, Type objectType, Chart existingValue,
+                bool hasExistingValue, JsonSerializer serializer)
             {
-                var chartsObjects = GetProperties(rootObject, "Charts").Select(property => property.Value).OfType<JObject>();
-                var chartObjects = chartsObjects.SelectMany(charts => charts.Properties()).Select(property => property.Value).OfType<JObject>();
-                var seriesCollections = chartObjects.SelectMany(chart => GetProperties(chart, "Series")).Select(property => property.Value).OfType<JObject>();
+                if (reader.TokenType == JsonToken.Null)
+                {
+                    return null;
+                }
+
+                var chart = JObject.Load(reader);
+
+                // Deserialization binds Series in any casing, so clean every matching collection
+                var seriesCollections = GetProperties(chart, "Series").Select(property => property.Value).OfType<JObject>();
                 var seriesObjects = seriesCollections.SelectMany(collection => collection.Properties()).Select(property => property.Value).OfType<JObject>();
 
                 foreach (var series in seriesObjects)
                 {
                     RemoveNullPoints(series);
                 }
+
+                var result = existingValue ?? new Chart();
+                using var chartReader = chart.CreateReader();
+                serializer.Populate(chartReader, result);
+                return result;
             }
 
-            // Deserialize with OrderJsonConverter, otherwise it will fail. We convert the token back
-            // to its JSON representation and use the `JsonConvert.DeserializeObject<T>(...)` method instead
-            // of using `token.ToObject<T>()` since it can be provided a JsonConverter in its arguments.
-            return JsonConvert.DeserializeObject<T>(token.ToString(), _settings);
+            public override void WriteJson(JsonWriter writer, Chart value, JsonSerializer serializer)
+                => throw new NotSupportedException();
         }
 
         /// <summary>

@@ -7,13 +7,9 @@
                 <meta property="og:type" content="website"/>
                 <meta property="og:site_name" content="QuantConnect.com"/>
                 <meta property="og:description" content=""/>
-                <meta property="og:url" content="https://www.quantconnect.com/terminal/reports/"/>
                 <meta property="og:image" content="{{$PLOT-CUMULATIVE-RETURNS}}"/>
                 <meta property="og:image" content="{{$PLOT-ANNUAL-RETURNS}}"/>
                 <meta property="og:image" content="{{$PNG-AUTHOR-PHOTO}}"/>
-                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css">
-                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-                <link href="https://fonts.googleapis.com/css2?family=Inter&family=Roboto&display=swap" rel="stylesheet">
                 <style>
 {{$REPORT-STYLESHEET}}
                 </style>
@@ -22,7 +18,7 @@
             <div class="page">
                 <div class="header">
                     <div class="header-left">
-                        <img src="https://cdn.quantconnect.com/web/i/logo.png">
+                        <strong>LEAN</strong>
                     </div>
                     <div class="header-right">Strategy Report: {{$TEXT-STRATEGY-NAME}} {{$TEXT-STRATEGY-VERSION}}</div>
                 </div>
@@ -73,11 +69,11 @@
                                         <td class="title">{{$LIVE-MARKER}}Sharpe Ratio</td><td>{{$KPI-SHARPE}}</td><td class="kpi-live">{{$KPI-LIVE-SHARPE}}</td>
                                     </tr>
                                     <tr>
-                                        <td class="title">Capacity (USD)</td><td>{{$KPI-STRATEGY-CAPACITY}}</td>
+                                        <td class="title">Capacity ({{$TEXT-ACCOUNT-CURRENCY}})</td><td>{{$KPI-STRATEGY-CAPACITY}}</td>
                                         <td class="title">Sortino Ratio</td><td>{{$KPI-SORTINO}}</td><td class="kpi-live">{{$KPI-LIVE-SORTINO}}</td>
                                     </tr>
                                     <tr>
-                                        <td class="title">Trades per Day</td><td>{{$KPI-TRADES-PER-DAY}}</td><td class="kpi-live">{{$KPI-LIVE-TRADES-PER-DAY}}</td>
+                                        <td class="title">Orders per Day</td><td>{{$KPI-TRADES-PER-DAY}}</td><td class="kpi-live">{{$KPI-LIVE-TRADES-PER-DAY}}</td>
                                         <td class="title">Information Ratio</td><td>{{$KPI-INFORMATION-RATIO}}</td><td class="kpi-live">{{$KPI-LIVE-INFORMATION-RATIO}}</td>
                                     </tr>
                                     <tr>
@@ -194,7 +190,7 @@
             <div class="page">
                 <div class="header">
                     <div class="header-left">
-                        <img src="https://cdn.quantconnect.com/web/i/logo.png">
+                        <strong>LEAN</strong>
                     </div>
                     <div class="header-right">Strategy Report Summary: {{$TEXT-STRATEGY-NAME}} {{$TEXT-STRATEGY-VERSION}}</div>
                 </div>
@@ -294,7 +290,7 @@
             <div class="page" style="{{$CSS-CRISIS-PAGE-STYLE}}">
                 <div class="header">
                     <div class="header-left">
-                        <img src="https://cdn.quantconnect.com/web/i/logo.png">
+                        <strong>LEAN</strong>
                     </div>
                     <div class="header-right">Strategy Report Summary: {{$TEXT-STRATEGY-NAME}} {{$TEXT-STRATEGY-VERSION}}</div>
                 </div>
@@ -307,7 +303,7 @@
 			<div class="page" id="parameters" style="{{$CSS-PARAMETERS-PAGE-STYLE}}">
                 <div class="header">
                     <div class="header-left">
-                        <img src="https://cdn.quantconnect.com/web/i/logo.png">
+                        <strong>LEAN</strong>
                     </div>
                     <div class="header-right">Strategy Report Summary: {{$TEXT-STRATEGY-NAME}} {{$TEXT-STRATEGY-VERSION}}</div>
                 </div>

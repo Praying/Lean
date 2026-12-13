@@ -21,6 +21,7 @@ namespace QuantConnect.Report
     internal static class ReportKey
     {
         public const string Stylesheet = @"{{$REPORT-STYLESHEET}}";
+        public const string AccountCurrency = @"{{$TEXT-ACCOUNT-CURRENCY}}";
         public const string StrategyName = @"{{$TEXT-STRATEGY-NAME}}";
         public const string StrategyDescription = @"{{$TEXT-STRATEGY-DESCRIPTION}}";
         public const string StrategyVersion = @"{{$TEXT-STRATEGY-VERSION}}";

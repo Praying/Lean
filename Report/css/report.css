@@ -1,3 +1,16 @@
+/* Local report: only the grid and table defaults used by template.html. */
+@page { size: 1200px 1698px; margin: 0; }
+* { box-sizing: border-box; }
+.col-xs-4, .col-xs-8, .col-xs-12 { min-width: 0; }
+.col-xs-4 { width: 33.333333%; }
+.col-xs-8 { width: 66.666667%; }
+.col-xs-12 { width: 100%; }
+table { table-layout: fixed; border-collapse: collapse; border-spacing: 0; }
+th { text-align: left; }
+img { max-width: 100%; vertical-align: middle; }
+.text-justify { text-align: justify; }
+.header-left strong { display: block; margin-top: 28px; font-size: 26px; letter-spacing: 2px; }
+
 body {
     width: 100%;
     margin: 0;
@@ -5,7 +18,7 @@ body {
     font-size: 12px;
     background-color: #666666;
     box-shadow: #0A0A0A;
-    font-family: "Roboto";
+    font-family: "Roboto", sans-serif;
 }
 
 .table.qc-table.compact thead > tr {
@@ -254,7 +267,7 @@ table.table {
 
 .container-row {
     width: 100%;
-    display: block;
+    display: flex;
 }
 
 .container-row > div:last-child {
@@ -322,6 +335,7 @@ table.table > tbody > tr > td {
 }
 
 table#key-characteristics {
+    table-layout: auto;
     width: calc(100% - 30px);
 }
 
@@ -426,7 +440,8 @@ table#description-box {
     line-height: 23px;
     float: right;
     font-size: 18px;
-    max-width: 70%;
+    width: 70%;
+    text-align: right;
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;

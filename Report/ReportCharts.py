@@ -951,7 +951,6 @@ class ReportCharts:
         rectangles = [plt.Rectangle((0, 0), 1, 1, fc=backtest_color), plt.Rectangle((0, 0), 1, 1, fc=live_color)]
         ax.legend(rectangles, [label for label in labels], handlelength=0.8, handleheight=0.8,
                   frameon=False, fontsize=8)
-        ax.set_xticklabels(ax.get_xticklabels(), rotation=0, ha='center')
         ax.tick_params(axis='both', labelsize=8, labelrotation=0)
         ax.xaxis.set_major_formatter(DateFormatter("%b %Y"))
         plt.axhline(y=0, color='#d5d5d5')

@@ -98,12 +98,13 @@ namespace QuantConnect
 
             LiveMode = Config.GetBool("live-mode");
 
-            UserId = Config.GetInt("job-user-id");
+            // Local jobs never inherit account credentials from legacy configuration files.
+            UserId = 0;
             ProjectId = Config.GetInt("project-id");
-            UserToken = Config.Get("api-access-token");
-            OrganizationID = Config.Get("job-organization-id");
+            UserToken = string.Empty;
+            OrganizationID = string.Empty;
             Environment = Config.Get("job-environment");
-            Api = Config.Get("api-url", "https://www.quantconnect.com/api/v2/");
+            Api = string.Empty;
             ResultsDestinationFolder = Config.Get("results-destination-folder", Directory.GetCurrentDirectory());
         }
 
